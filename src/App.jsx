@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Search, ShoppingBag, Zap, ShieldCheck, MessageCircle, Wallet, Banknote, Copy, Check, ImageUp } from 'lucide-react';
 
 const api = async (path, opts = {}) => {
   const token = localStorage.getItem('token');
@@ -57,13 +58,13 @@ export default function App() {
 
   return (
     <>
-      {settings.announcement && <div className="topbar">📢 {settings.announcement}</div>}
+      {settings.announcement && <div className="topbar">{settings.announcement}</div>}
       <header><div className="nav">
         <a className="logo" href="#" onClick={e => { e.preventDefault(); go('home'); }}>{settings.store_name || 'متجري'}<span>.</span></a>
         <SearchBox go={go} />
         <div className="sp" />
         <button className="btn ghost" onClick={() => go('home')}>الرئيسية</button>
-        <button className="btn ghost" onClick={() => go('cart')}>🛒 السلة ({cartCount})</button>
+        <button className="btn ghost" onClick={() => go('cart')}><ShoppingBag size={17} /> السلة <span className="cart-dot">{cartCount}</span></button>
         {user ? <>
           <button className="btn ghost" onClick={() => go('account')}>طلباتي</button>
           {user.role === 'admin' && <button className="btn" onClick={() => go('admin')}>لوحة الأدمن</button>}
@@ -94,7 +95,7 @@ export default function App() {
         <div style={{ marginTop: 8 }}><a href="#" onClick={e => e.preventDefault()}>الشروط والأحكام</a></div>
       </footer>
       {settings.whatsapp && <a className="wa" target="_blank" rel="noreferrer"
-        href={`https://wa.me/${settings.whatsapp}`}>💬 واتساب الإدارة</a>}
+        href={`https://wa.me/${settings.whatsapp}`}><MessageCircle size={18} /> واتساب الإدارة</a>}
     </>
   );
 }
@@ -102,7 +103,7 @@ export default function App() {
 function SearchBox({ go }) {
   const [q, setQ] = useState('');
   return <form className="search" onSubmit={e => { e.preventDefault(); if (q.trim()) go('search', { q }); }}>
-    <input placeholder="🔍 ابحث عن خدمة أو اشتراك..." value={q} onChange={e => setQ(e.target.value)} />
+    <Search size={17} /><input placeholder="ابحث عن خدمة أو اشتراك..." value={q} onChange={e => setQ(e.target.value)} />
   </form>;
 }
 
@@ -125,8 +126,14 @@ function Home({ go, categories, settings, addToCart }) {
   useEffect(() => { api('/api/products').then(setProducts).catch(() => {}); }, []);
   return <>
     <section className="hero">
-      <h1>أهلاً بك في {settings.store_name || 'متجرنا الرقمي'}</h1>
+      <div className="eyebrow">خدمات رقمية واشتراكات</div>
+      <h1>أهلاً بك في <em>{settings.store_name || 'متجرنا الرقمي'}</em></h1>
       <p>اشتراكات رقمية، شحن ألعاب وتطبيقات، بطاقات وحسابات — تفعيل سريع ودعم واتساب</p>
+      <div className="perks">
+        <span className="perk"><Zap size={15} /> تفعيل سريع</span>
+        <span className="perk"><ShieldCheck size={15} /> دفع محلي آمن</span>
+        <span className="perk"><MessageCircle size={15} /> دعم واتساب</span>
+      </div>
     </section>
     <h2 className="sec">التصنيفات</h2>
     <div className="grid">
@@ -156,9 +163,9 @@ function ProductPage({ id, go, addToCart }) {
   const [p, setP] = useState(null);
   useEffect(() => { api(`/api/products/${id}`).then(setP).catch(() => {}); }, [id]);
   if (!p) return <p>جارٍ التحميل...</p>;
-  return <div className="card" style={{ maxWidth: 640, margin: '20px auto' }}>
+  return <div className="product-hero">
     {p.badge && <span className="badge">{p.badge}</span>}
-    <h2 style={{ margin: 0 }}>{p.name}</h2>
+    <h2>{p.name}</h2>
     <div className="muted">{p.category_name} {p.duration && `• المدة: ${p.duration}`}</div>
     <p>{p.description}</p>
     <div><span className="price">{p.price}$</span>{p.old_price && <span className="old">{p.old_price}$</span>}</div>
@@ -179,7 +186,7 @@ function CopyValue({ value, label }) {
   };
   return <div className="pay-value">
     <div><div className="muted">{label}</div><b dir="ltr">{value}</b></div>
-    <button type="button" className="btn ghost sm" onClick={copy}>{copied ? 'تم النسخ ✅' : 'نسخ'}</button>
+    <button type="button" className="btn ghost sm" onClick={copy}>{copied ? <><Check size={15} /> تم النسخ</> : <><Copy size={15} /> نسخ</>}</button>
   </div>;
 }
 
@@ -232,12 +239,12 @@ function Cart({ cart, setCart, go, user, settings }) {
     <h2 className="sec">سلة التسوق</h2>
     {err && <div className="err">{err}</div>}
     {cart.length === 0 ? <p className="muted">سلتك فارغة</p> : <>
-      <table><thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th></th></tr></thead>
+      <div className="table-wrap"><table><thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th></th></tr></thead>
         <tbody>{cart.map(i => <tr key={i.id}><td>{i.name}</td><td>{i.price}$</td>
           <td><input type="number" min="1" style={{ width: 70 }} value={i.qty}
             onChange={e => setCart(cart.map(x => x.id === i.id ? { ...x, qty: Math.max(1, +e.target.value || 1) } : x))} /></td>
           <td><button className="btn red sm" onClick={() => setCart(cart.filter(x => x.id !== i.id))}>حذف</button></td>
-        </tr>)}</tbody></table>
+        </tr>)}</tbody></table></div>
       <div className="form" style={{ marginInline: 0, maxWidth: 640 }}>
         <b>المجموع المطلوب: {total.toFixed(2)}$</b>
         <textarea placeholder="ملاحظات الطلب (حسابك/رقمك للتفعيل...)" value={note} onChange={e => setNote(e.target.value)} />
@@ -247,11 +254,11 @@ function Cart({ cart, setCart, go, user, settings }) {
             <label key={k} className={`pay-method ${method === k ? 'on' : ''}`}>
               <input type="radio" name="pay-method" style={{ width: 'auto' }}
                 checked={method === k} onChange={() => setMethod(k)} />
-              {k === 'kazawallet' ? '👛' : '💸'} {label}
+              {k === 'kazawallet' ? <Wallet size={18} /> : <Banknote size={18} />} {label}
             </label>)}
         </div>
         <PaymentInstructions method={method} settings={settings} total={total} />
-        <label><b>لقطة شاشة إثبات الدفع *</b>
+        <label><b style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><ImageUp size={17} /> لقطة شاشة إثبات الدفع *</b>
           <input type="file" accept="image/png,image/jpeg,image/webp,image/gif"
             onChange={e => pickProof(e.target.files[0])} />
         </label>
@@ -309,7 +316,7 @@ function MyOrders() {
     {msg && <div className="ok">{msg}</div>}
     {err && <div className="err">{err}</div>}
     {orders.length === 0 ? <p className="muted">لا طلبات بعد</p> :
-      <table><thead><tr><th>#</th><th>المنتجات</th><th>المجموع</th><th>طريقة الدفع</th><th>الحالة</th><th>إثبات الدفع</th><th>التاريخ</th></tr></thead>
+      <div className="table-wrap"><table><thead><tr><th>#</th><th>المنتجات</th><th>المجموع</th><th>طريقة الدفع</th><th>الحالة</th><th>إثبات الدفع</th><th>التاريخ</th></tr></thead>
         <tbody>{orders.map(o => <tr key={o.id}><td>{o.id}</td>
           <td>{o.items.map(i => `${i.name} ×${i.qty}`).join('، ')}</td>
           <td>{o.total}$</td>
@@ -323,7 +330,7 @@ function MyOrders() {
                   onChange={e => e.target.files[0] && reupload(o, e.target.files[0])} />
               </label>}
           </div></td>
-          <td>{o.created_at}</td></tr>)}</tbody></table>}
+          <td>{o.created_at}</td></tr>)}</tbody></table></div>}
   </>;
 }
 
@@ -353,7 +360,7 @@ function AdminStats() {
   return <div className="stats">
     <div className="stat"><b>{s.orders}</b>طلب</div>
     <div className="stat"><b>{s.pending_orders}</b>طلب بانتظار الدفع</div>
-    <div className="stat"><b>{s.awaiting_confirmation ?? 0}</b>بانتظار تأكيد الدفع 🖼️</div>
+    <div className="stat"><b>{s.awaiting_confirmation ?? 0}</b>بانتظار تأكيد الدفع</div>
     <div className="stat"><b>{s.revenue}$</b>إيرادات مؤكدة</div>
     <div className="stat"><b>{s.products}</b>منتج</div>
     <div className="stat"><b>{s.categories}</b>تصنيف</div>
@@ -396,13 +403,13 @@ function AdminProducts({ categories }) {
       </div>
       <button className="btn">{f.id ? 'حفظ التعديل' : 'إضافة المنتج'}</button>
     </form>
-    <table><thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>الحالة</th><th></th></tr></thead>
+    <div className="table-wrap"><table><thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>الحالة</th><th></th></tr></thead>
       <tbody>{items.map(p => <tr key={p.id}><td>{p.name}</td><td>{p.category_name || '-'}</td>
         <td>{p.price}$</td><td>{p.active ? 'مفعّل' : 'موقوف'}</td>
         <td><div className="row">
           <button className="btn ghost sm" onClick={() => setF({ ...p, old_price: p.old_price || '' })}>تعديل</button>
           <button className="btn red sm" onClick={async () => { if (confirm('حذف المنتج؟')) { await api(`/api/admin/products/${p.id}`, { method: 'DELETE' }); load(); } }}>حذف</button>
-        </div></td></tr>)}</tbody></table>
+        </div></td></tr>)}</tbody></table></div>
   </>;
 }
 
@@ -427,12 +434,12 @@ function AdminCategories() {
       </div>
       <button className="btn">{f.id ? 'حفظ' : 'إضافة'}</button>
     </form>
-    <table><thead><tr><th></th><th>التصنيف</th><th>الوصف</th><th></th></tr></thead>
+    <div className="table-wrap"><table><thead><tr><th></th><th>التصنيف</th><th>الوصف</th><th></th></tr></thead>
       <tbody>{items.map(c => <tr key={c.id}><td>{c.icon}</td><td>{c.name}</td><td>{c.description}</td>
         <td><div className="row">
           <button className="btn ghost sm" onClick={() => setF(c)}>تعديل</button>
           <button className="btn red sm" onClick={async () => { if (confirm('حذف التصنيف؟')) { await api(`/api/admin/categories/${c.id}`, { method: 'DELETE' }); load(); } }}>حذف</button>
-        </div></td></tr>)}</tbody></table>
+        </div></td></tr>)}</tbody></table></div>
   </>;
 }
 
@@ -443,7 +450,7 @@ function AdminOrders() {
   const setStatus = async (id, status) => {
     await api(`/api/admin/orders/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }); load();
   };
-  return <table><thead><tr><th>#</th><th>الزبون</th><th>المنتجات</th><th>المجموع</th><th>طريقة الدفع</th><th>إثبات الدفع</th><th>ملاحظة</th><th>الحالة / التأكيد</th></tr></thead>
+  return <div className="table-wrap"><table><thead><tr><th>#</th><th>الزبون</th><th>المنتجات</th><th>المجموع</th><th>طريقة الدفع</th><th>إثبات الدفع</th><th>ملاحظة</th><th>الحالة / التأكيد</th></tr></thead>
     <tbody>{orders.map(o => <tr key={o.id}
       className={o.status === 'pending_confirmation' ? 'awaiting' : ''}><td>{o.id}</td>
       <td>{o.user_name}<div className="muted">{o.user_email}</div></td>
@@ -451,7 +458,7 @@ function AdminOrders() {
       <td>{o.total}$</td>
       <td>{PAYMENT_METHODS[o.payment_method] || '-'}</td>
       <td>{o.payment_proof
-        ? <button className="btn ghost sm" onClick={() => openProof(o.id)}>🖼️ عرض اللقطة</button>
+        ? <button className="btn ghost sm" onClick={() => openProof(o.id)}>عرض اللقطة</button>
         : <span className="muted">لا إثبات</span>}</td>
       <td>{o.note || '-'}</td>
       <td>
@@ -463,19 +470,19 @@ function AdminOrders() {
         <select style={{ width: 170, marginTop: 6 }} value={o.status} onChange={e => setStatus(o.id, e.target.value)}>
           {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-      </td></tr>)}</tbody></table>;
+      </td></tr>)}</tbody></table></div>;
 }
 
 function AdminUsers() {
   const [users, setUsers] = useState([]);
   const load = () => api('/api/admin/users').then(setUsers).catch(() => {});
   useEffect(load, []);
-  return <table><thead><tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>الدور</th><th>التسجيل</th></tr></thead>
+  return <div className="table-wrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>الدور</th><th>التسجيل</th></tr></thead>
     <tbody>{users.map(u => <tr key={u.id}><td>{u.name}</td><td dir="ltr">{u.email}</td><td>{u.phone || '-'}</td>
       <td><select style={{ width: 120 }} value={u.role} onChange={async e => {
         await api(`/api/admin/users/${u.id}/role`, { method: 'PUT', body: JSON.stringify({ role: e.target.value }) }); load();
       }}><option value="user">مستخدم</option><option value="admin">أدمن</option></select></td>
-      <td>{u.created_at}</td></tr>)}</tbody></table>;
+      <td>{u.created_at}</td></tr>)}</tbody></table></div>;
 }
 
 function AdminSettings() {

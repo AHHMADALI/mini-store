@@ -5,7 +5,12 @@
 لمنصات الخدمات الرقمية (اشتراكات، شحن ألعاب، بطاقات، حسابات) وبمحتوى أصلي.
 
 ## التقنيات
-- **Frontend:** React 18 + Vite (عربي RTL، خط Tajawal)
+- **Frontend:** React + Vite + Tailwind CSS v4 + Lucide icons (عربي RTL، خط Tajawal)
+- **قالب الواجهة:** نظام تصميم «Morrow» من قالب التجارة الإلكترونية في
+  [ummydev/ui-templates](https://github.com/ummydev/ui-templates/tree/main/shadcn/ecommerce)
+  (shadcn/ui + Tailwind v4) — مرخّص MIT © 2026 Codex Design؛ كُيّفت ألوانه
+  (oat/espresso/sage) وأنماطه (شريط إعلان، أزرار pill، بطاقات هادئة بحدود)
+  على واجهة هذا المتجر مع الحفاظ على العربية RTL
 - **Backend:** Node.js + Express (React للواجهة كما هو متعارف؛ الباك إند Node)
 - **قاعدة البيانات:** SQLite عبر وحدة `node:sqlite` المدمجة في Node 22+
   (لا تحتاج تثبيتاً أو تجميعاً أصلياً، ملف واحد `server/store.db` يُنشأ تلقائياً مع بيانات تجريبية)
