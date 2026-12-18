@@ -155,3 +155,61 @@ footer b{color:var(--primary-foreground)}
   .nav{gap:8px}.btn{padding:9px 15px;font-size:14px}
   main{padding-top:18px}
 }
+
+/* Offer card (AHMAD 2026-12-17): cover image on top, buy button right +
+   price left, details below. Light 1px border, square corners (radius 0),
+   hover lift + cover zoom, press scale, added-to-cart feedback. */
+.grid.products{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.offer-card{background:var(--card);border:1px solid var(--border);border-radius:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.offer-card:hover{transform:translateY(-5px);border-color:color-mix(in oklch,var(--foreground) 32%,transparent);box-shadow:0 14px 30px oklch(0.25 0.02 55 / 14%)}
+.offer-card:active{transform:translateY(-2px) scale(.99)}
+.offer-cover{position:relative;border:0;border-radius:0;padding:0;width:100%;aspect-ratio:16/10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;overflow:hidden;cursor:pointer}
+.offer-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.offer-cover-icon{transition:transform .35s ease;filter:drop-shadow(0 6px 14px rgb(0 0 0 / 25%))}
+.offer-card:hover .offer-cover img,.offer-card:hover .offer-cover-icon{transform:scale(1.12) rotate(-2deg)}
+.offer-cover-cat{font-weight:800;font-size:14px;letter-spacing:.02em;text-shadow:0 1px 6px rgb(0 0 0 / 35%)}
+.cover-ai{background:linear-gradient(135deg,#312e81,#7c3aed 60%,#db2777)}
+.cover-streaming{background:linear-gradient(135deg,#7f1d1d,#dc2626 55%,#f59e0b)}
+.cover-games{background:linear-gradient(135deg,#064e3b,#059669 55%,#84cc16)}
+.cover-cards{background:linear-gradient(135deg,#713f12,#d97706 55%,#facc15)}
+.cover-accounts{background:linear-gradient(135deg,#0c4a6e,#0284c7 55%,#22d3ee)}
+.cover-default{background:linear-gradient(135deg,var(--primary),var(--sage))}
+.offer-badge{position:absolute;top:0;inset-inline-start:0;background:var(--sage);color:#fff;border-radius:0;padding:4px 12px;font-size:12px;font-weight:800}
+.offer-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 4px}
+.offer-buy{display:inline-flex;align-items:center;gap:7px;background:var(--primary);color:var(--primary-foreground);border:1px solid var(--primary);border-radius:0;padding:10px 22px;font-weight:800;font-size:15px;transition:transform .15s ease,background .2s ease,border-color .2s ease}
+.offer-buy:hover{opacity:.9;transform:translateY(-1px)}
+.offer-buy:active{transform:scale(.93)}
+.offer-buy.added{background:var(--sage);border-color:var(--sage);color:#fff;animation:buy-pop .45s ease}
+@keyframes buy-pop{0%{transform:scale(.9)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+.offer-price{text-align:left;direction:ltr}
+.offer-price .price{font-size:22px}
+.offer-price .old{display:block;margin:0;font-size:13px}
+.offer-details{padding:6px 16px 16px;display:flex;flex-direction:column;gap:4px}
+.offer-details h3{margin:0;font-size:16.5px;font-weight:800;cursor:pointer;line-height:1.5}
+.offer-details h3:hover{color:var(--sage)}
+.offer-details p{margin:0}
+.offer-more{align-self:flex-start;background:none;border:0;border-radius:0;padding:2px 0;color:var(--sage);font-weight:800;font-size:14px;transition:transform .15s ease}
+.offer-more:hover{transform:translateX(-3px)}
+
+/* Added-to-cart feedback: header bag pulse + toast */
+.cart-dot-pop{animation:dot-pop .55s ease}
+.cart-icon-pop{animation:bag-shake .55s ease}
+@keyframes dot-pop{0%{transform:scale(1)}40%{transform:scale(1.65)}100%{transform:scale(1)}}
+@keyframes bag-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.15)}60%{transform:rotate(11deg)}}
+.cart-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:var(--primary);color:var(--primary-foreground);border-radius:0;padding:13px 22px;font-weight:800;font-size:15px;box-shadow:0 16px 36px rgb(0 0 0 / 28%);animation:toast-in .3s ease;max-width:92vw;text-align:center}
+.cart-toast svg{color:#7ee2a8;flex-shrink:0}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:640px){
+  .grid.products{grid-template-columns:repeat(2,1fr);gap:10px}
+  .offer-actions{padding:10px 10px 2px;gap:6px}
+  .offer-buy{padding:8px 12px;font-size:13.5px}
+  .offer-price .price{font-size:17px}
+  .offer-details{padding:4px 10px 12px}
+  .offer-details h3{font-size:14.5px}
+  .offer-cover-icon{width:44px;height:44px}
+  .cart-toast{bottom:84px}
+}
+@media(prefers-reduced-motion:reduce){
+  .offer-card,.offer-cover img,.offer-cover-icon,.offer-buy{transition:none}
+  .offer-buy.added,.cart-dot-pop,.cart-icon-pop,.cart-toast{animation:none}
+}

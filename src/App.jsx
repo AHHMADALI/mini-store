@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, ShoppingBag, Zap, ShieldCheck, MessageCircle, Wallet, Banknote, Copy, Check, ImageUp } from 'lucide-react';
+import { Search, ShoppingBag, Zap, ShieldCheck, MessageCircle, Wallet, Banknote, Copy, Check, ImageUp, Bot, Clapperboard, Gamepad2, CreditCard, Smartphone, Sparkles } from 'lucide-react';
 
 const api = async (path, opts = {}) => {
   const token = localStorage.getItem('token');
@@ -48,11 +48,22 @@ export default function App() {
   }, [view.name]);
   useEffect(() => { localStorage.setItem('cart', JSON.stringify(cart)); }, [cart]);
 
-  const addToCart = (p) => setCart(c => {
-    const found = c.find(i => i.id === p.id);
-    return found ? c.map(i => i.id === p.id ? { ...i, qty: i.qty + 1 } : i)
-                 : [...c, { id: p.id, name: p.name, price: p.price, qty: 1 }];
-  });
+  const [cartPulse, setCartPulse] = useState(0);
+  const [toast, setToast] = useState(null);
+  const addToCart = (p) => {
+    setCart(c => {
+      const found = c.find(i => i.id === p.id);
+      return found ? c.map(i => i.id === p.id ? { ...i, qty: i.qty + 1 } : i)
+                   : [...c, { id: p.id, name: p.name, price: p.price, qty: 1 }];
+    });
+    setCartPulse(n => n + 1);
+    setToast({ id: Date.now(), msg: `انضاف «${p.name}» للسلة` });
+  };
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2400);
+    return () => clearTimeout(t);
+  }, [toast]);
   const logout = () => { localStorage.removeItem('token'); localStorage.removeItem('user'); setUser(null); go('home'); };
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
@@ -64,7 +75,7 @@ export default function App() {
         <SearchBox go={go} />
         <div className="sp" />
         <button className="btn ghost" onClick={() => go('home')}>الرئيسية</button>
-        <button className="btn ghost" onClick={() => go('cart')}><ShoppingBag size={17} /> السلة <span className="cart-dot">{cartCount}</span></button>
+        <button className="btn ghost" onClick={() => go('cart')}><ShoppingBag size={17} className={cartPulse ? 'cart-icon-pop' : ''} key={`icon-${cartPulse}`} /> السلة <span className={`cart-dot ${cartPulse ? 'cart-dot-pop' : ''}`} key={`dot-${cartPulse}`}>{cartCount}</span></button>
         {user ? <>
           <button className="btn ghost" onClick={() => go('account')}>طلباتي</button>
           {user.role === 'admin' && <button className="btn" onClick={() => go('admin')}>لوحة الأدمن</button>}
@@ -94,6 +105,7 @@ export default function App() {
         <b>{settings.store_name || 'متجري الرقمي'}</b> — وجهتك للخدمات الرقمية والاشتراكات وشحن الألعاب
         <div style={{ marginTop: 8 }}><a href="#" onClick={e => e.preventDefault()}>الشروط والأحكام</a></div>
       </footer>
+      {toast && <div className="cart-toast" key={toast.id} role="status"><Check size={17} /> {toast.msg}</div>}
       {settings.whatsapp && <a className="wa" target="_blank" rel="noreferrer"
         href={`https://wa.me/${settings.whatsapp}`}><MessageCircle size={18} /> واتساب الإدارة</a>}
     </>
@@ -107,18 +119,47 @@ function SearchBox({ go }) {
   </form>;
 }
 
+const COVERS = {
+  ai: { Icon: Bot, cls: 'cover-ai' },
+  streaming: { Icon: Clapperboard, cls: 'cover-streaming' },
+  games: { Icon: Gamepad2, cls: 'cover-games' },
+  cards: { Icon: CreditCard, cls: 'cover-cards' },
+  accounts: { Icon: Smartphone, cls: 'cover-accounts' },
+};
+
 function ProductCard({ p, go, addToCart }) {
-  return <div className="card">
-    {p.badge && <span className="badge">{p.badge}</span>}
-    <h3>{p.name}</h3>
-    <div className="muted">{p.category_name} {p.duration && `• ${p.duration}`}</div>
-    <p className="muted" style={{ margin: 0 }}>{p.description}</p>
-    <div><span className="price">{p.price}$</span>{p.old_price && <span className="old">{p.old_price}$</span>}</div>
-    <div className="row">
-      <button className="btn grow" onClick={() => addToCart(p)}>أضف للسلة</button>
-      <button className="btn ghost" onClick={() => go('product', { id: p.id })}>التفاصيل</button>
+  const [added, setAdded] = useState(false);
+  const { Icon, cls } = COVERS[p.category_slug] || { Icon: Sparkles, cls: 'cover-default' };
+  const buy = () => {
+    addToCart(p);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1600);
+  };
+  return <article className="offer-card">
+    <button type="button" className={`offer-cover ${cls}`} onClick={() => go('product', { id: p.id })}
+      aria-label={`تفاصيل ${p.name}`}>
+      {p.image
+        ? <img src={p.image} alt={p.name} />
+        : <><Icon className="offer-cover-icon" size={64} strokeWidth={1.4} />
+            <span className="offer-cover-cat">{p.category_name}</span></>}
+      {p.badge && <span className="offer-badge">{p.badge}</span>}
+    </button>
+    <div className="offer-actions">
+      <button type="button" className={`offer-buy ${added ? 'added' : ''}`} onClick={buy}>
+        {added ? <><Check size={17} /> انضاف للسلة</> : <><ShoppingBag size={17} /> شراء</>}
+      </button>
+      <div className="offer-price">
+        <span className="price">{p.price}$</span>
+        {p.old_price && <span className="old">{p.old_price}$</span>}
+      </div>
     </div>
-  </div>;
+    <div className="offer-details">
+      <h3 onClick={() => go('product', { id: p.id })}>{p.name}</h3>
+      <div className="muted">{p.category_name}{p.duration && ` • ${p.duration}`}</div>
+      <p className="muted">{p.description}</p>
+      <button type="button" className="offer-more" onClick={() => go('product', { id: p.id })}>التفاصيل ←</button>
+    </div>
+  </article>;
 }
 
 function Home({ go, categories, settings, addToCart }) {
@@ -144,7 +185,7 @@ function Home({ go, categories, settings, addToCart }) {
       </div>)}
     </div>
     <h2 className="sec">أحدث الخدمات والاشتراكات</h2>
-    <div className="grid">{products.map(p => <ProductCard key={p.id} p={p} go={go} addToCart={addToCart} />)}</div>
+    <div className="grid products">{products.map(p => <ProductCard key={p.id} p={p} go={go} addToCart={addToCart} />)}</div>
   </>;
 }
 
@@ -155,7 +196,7 @@ function ProductList({ title, query, go, addToCart }) {
     <h2 className="sec">{title}</h2>
     {products === null ? <p>جارٍ التحميل...</p> :
       products.length === 0 ? <p className="muted">لا توجد نتائج مطابقة لبحثك</p> :
-      <div className="grid">{products.map(p => <ProductCard key={p.id} p={p} go={go} addToCart={addToCart} />)}</div>}
+      <div className="grid products">{products.map(p => <ProductCard key={p.id} p={p} go={go} addToCart={addToCart} />)}</div>}
   </>;
 }
 
